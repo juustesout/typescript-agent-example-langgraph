@@ -255,6 +255,8 @@ async function fetchDataForSeoGoogleOrganicLiveAdvanced({ keyword, depth = 10 }:
     console.error(`[DFS] ${new Date().toISOString()} POST ${requestUrl}`);
     console.error(`[DFS] keyword="${keyword}" depth=${depth}`);
 
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 120_000);
     const response = await fetch(requestUrl, {
       method: "POST",
       headers: {
@@ -263,7 +265,9 @@ async function fetchDataForSeoGoogleOrganicLiveAdvanced({ keyword, depth = 10 }:
         accept: "application/json",
       },
       body: requestBody,
+      signal: controller.signal,
     });
+    clearTimeout(timeout);
 
     console.error(`[DFS] response.status: ${response.status}`);
     console.error(`[DFS] x-ratelimit-limit: ${response.headers.get("x-ratelimit-limit") ?? "n/a"}`);
